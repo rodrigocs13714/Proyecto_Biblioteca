@@ -8,7 +8,6 @@ from typing import Annotated
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
-from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, Field
 
 RAIZ = Path(__file__).resolve().parent
@@ -16,7 +15,6 @@ load_dotenv(RAIZ / ".env")
 
 from agente import CANDADO, abrir_biblioteca, datos_libro, datos_multas_de, datos_prestamo
 
-seguridad = HTTPBasic(auto_error=False)
 APP_NAME = "lectocampus"
 COOKIE = "lectocampus_sesion"
 
@@ -24,17 +22,13 @@ SESIONES = {}
 EJECUTORES_ESTUDIANTE = {}
 
 
-def acceso(credenciales: Annotated[HTTPBasicCredentials | None, Depends(seguridad)]):
-    clave = os.getenv("APP_PASSWORD")
-    if not clave:
+def clave_valida(clave: str) -> bool:
+    esperada = os.getenv("APP_PASSWORD")
+    if not esperada:
         if os.getenv("RENDER"):
             raise HTTPException(503, "Configura APP_PASSWORD en Render.")
-        return
-    if not credenciales or credenciales.username != "admin" or not secrets.compare_digest(
-        credenciales.password.encode(), clave.encode()
-    ):
-        raise HTTPException(401, "Se requiere acceso al asistente.",
-                            headers={"WWW-Authenticate": 'Basic realm="LectoCampus"'})
+        return True
+    return secrets.compare_digest(clave.encode(), esperada.encode())
 
 
 def sesion_actual(request: Request) -> dict:
@@ -59,25 +53,28 @@ def salud():
     return {"status": "ok"}
 
 
-@app.get("/vendor/chart.umd.js", dependencies=[Depends(acceso)])
+@app.get("/vendor/chart.umd.js")
 def biblioteca_graficos():
     return FileResponse(RAIZ / "static/vendor/chart.umd.js", media_type="application/javascript")
 
 
-@app.get("/", dependencies=[Depends(acceso)])
+@app.get("/")
 def mostrar_pagina():
     return FileResponse(RAIZ / "static/index.html", headers={"Cache-Control": "no-store"})
 
 
 class Ingreso(BaseModel):
     id_persona: str = Field(min_length=1, max_length=20)
+    clave: str = Field(default="", max_length=100)
 
 
-@app.post("/entrar", dependencies=[Depends(acceso)])
+@app.post("/entrar")
 def entrar(ingreso: Ingreso, request: Request, response: Response):
     biblio = abrir_biblioteca()
     id_persona = ingreso.id_persona.strip().upper()
     if id_persona in biblio.bibliotecarios:
+        if not clave_valida(ingreso.clave):
+            raise HTTPException(401, "La clave del bibliotecario no es correcta.")
         rol, persona = "bibliotecario", biblio.bibliotecarios[id_persona]
     elif id_persona in biblio.usuarios:
         rol, persona = "estudiante", biblio.usuarios[id_persona]
@@ -93,26 +90,26 @@ def entrar(ingreso: Ingreso, request: Request, response: Response):
     return {"rol": rol, "id": persona.id_persona, "nombre": persona.nombre}
 
 
-@app.post("/salir", dependencies=[Depends(acceso)])
+@app.post("/salir")
 def salir(request: Request, response: Response):
     SESIONES.pop(request.cookies.get(COOKIE, ""), None)
     response.delete_cookie(COOKIE)
     return {"mensaje": "Sesión cerrada."}
 
 
-@app.get("/yo", dependencies=[Depends(acceso)])
+@app.get("/yo")
 def quien_soy(sesion: Annotated[dict, Depends(sesion_actual)]):
     return {"rol": sesion["rol"], "id": sesion["id"], "nombre": sesion["nombre"]}
 
 
-@app.get("/libros", dependencies=[Depends(acceso), Depends(sesion_actual)])
+@app.get("/libros", dependencies=[Depends(sesion_actual)])
 def ver_libros(texto: str = ""):
     biblio = abrir_biblioteca()
     libros = biblio.buscar_libros(texto) if texto.strip() else biblio.listar_libros()
     return {"libros": [datos_libro(libro) for libro in libros]}
 
 
-@app.get("/resumen", dependencies=[Depends(acceso), Depends(solo_bibliotecario)])
+@app.get("/resumen", dependencies=[Depends(solo_bibliotecario)])
 def resumen():
     biblio = abrir_biblioteca()
     deudores = biblio.deudores()
@@ -126,7 +123,7 @@ def resumen():
     }
 
 
-@app.get("/cuenta/{id_persona}", dependencies=[Depends(acceso)])
+@app.get("/cuenta/{id_persona}")
 def ver_cuenta(id_persona: str, sesion: Annotated[dict, Depends(sesion_actual)]):
     id_persona = id_persona.strip().upper()
     if sesion["rol"] == "estudiante" and id_persona != sesion["id"]:
@@ -148,7 +145,7 @@ class SolicitudPrestamo(BaseModel):
     isbn: str = Field(min_length=1, max_length=20)
 
 
-@app.post("/prestamos", dependencies=[Depends(acceso)])
+@app.post("/prestamos")
 def nuevo_prestamo(solicitud: SolicitudPrestamo, sesion: Annotated[dict, Depends(sesion_actual)]):
     if sesion["rol"] == "estudiante":
         id_persona = sesion["id"]
@@ -174,7 +171,7 @@ class SolicitudDevolucion(BaseModel):
     isbn: str = Field(min_length=1, max_length=20)
 
 
-@app.post("/devoluciones", dependencies=[Depends(acceso), Depends(solo_bibliotecario)])
+@app.post("/devoluciones", dependencies=[Depends(solo_bibliotecario)])
 def nueva_devolucion(solicitud: SolicitudDevolucion):
     with CANDADO:
         biblio = abrir_biblioteca()
@@ -193,7 +190,7 @@ class PagoMulta(BaseModel):
     id_persona: str = Field(min_length=1, max_length=20)
 
 
-@app.post("/multas/pagar", dependencies=[Depends(acceso), Depends(solo_bibliotecario)])
+@app.post("/multas/pagar", dependencies=[Depends(solo_bibliotecario)])
 def pagar_multa(pago: PagoMulta):
     with CANDADO:
         biblio = abrir_biblioteca()
@@ -232,7 +229,7 @@ def ejecutor_para(sesion: dict):
     return ejecutor
 
 
-@app.post("/chat", dependencies=[Depends(acceso)])
+@app.post("/chat")
 async def chat(pregunta: Pregunta, sesion: Annotated[dict, Depends(sesion_actual)]):
     texto = pregunta.texto.strip()
     if not texto:
