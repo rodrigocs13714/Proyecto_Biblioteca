@@ -178,10 +178,11 @@
         <p>Ingresa con tu ID para empezar.</p>
         <form id="form-entrada" style="display:block;margin:0">
           <input type="text" id="entrada-id" placeholder="Tu ID, por ejemplo U14" aria-label="Tu ID" autocomplete="off">
+          <input type="password" id="entrada-clave" placeholder="Clave (solo bibliotecarios)" aria-label="Clave del bibliotecario" autocomplete="off">
           <button class="grande">Entrar</button>
         </form>
         <p id="error-entrada" class="error" role="alert" style="margin:12px 0 0"></p>
-        <small>Estudiantes: usa tu ID de estudiante.<br>Bibliotecarios: usa tu ID de bibliotecario.</small>
+        <small>Estudiantes: solo tu ID de estudiante.<br>Bibliotecarios: tu ID y la clave de la biblioteca.</small>
       </div>
     </div>
 
@@ -310,6 +311,7 @@
       $("derecha").hidden = true;
       $("pantalla-entrada").hidden = false;
       $("entrada-id").value = "";
+      $("entrada-clave").value = "";
       $("entrada-id").focus();
     }
 
@@ -317,7 +319,7 @@
       evento.preventDefault();
       const id = $("entrada-id").value.trim();
       if (!id) return mostrar($("error-entrada"), false, "Escribe tu ID.");
-      const { ok, datos } = await api("/entrar", { id_persona: id });
+      const { ok, datos } = await api("/entrar", { id_persona: id, clave: $("entrada-clave").value });
       if (!ok) return mostrar($("error-entrada"), false, mensajeError(datos, "No se pudo ingresar."));
       $("error-entrada").textContent = "";
       iniciarApp(datos);
