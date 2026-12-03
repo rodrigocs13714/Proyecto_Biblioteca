@@ -1,0 +1,37 @@
+isbn,titulo,anio_publicacion,id_autor,id_categoria
+978-1,Cien anios de soledad,1967,A1,C1
+978-2,La ciudad y los perros,1963,A2,C1
+978-3,Los rios profundos,1958,A3,C1
+978-4,Calculo de una variable,2012,A4,C2
+978-5,Introduccion a los algoritmos,2009,A5,C2
+978-6,Diccionario de la lengua espanola,2014,A6,C3
+978-7,Rayuela,1963,A7,C1
+978-8,Pedro Paramo,1955,A8,C1
+978-9,La casa verde,1966,A2,C1
+978-10,Un mundo para Julius,1970,A9,C1
+978-11,Los heraldos negros,1918,A10,C1
+978-12,El tunel,1948,A11,C1
+978-13,Ficciones,1944,A12,C1
+978-14,Cronica de una muerte anunciada,1981,A1,C1
+978-15,Fisica para ciencias e ingenieria,2018,A13,C2
+978-16,Algebra lineal y sus aplicaciones,2016,A14,C2
+978-17,Probabilidad y estadistica para ingenieria y ciencias,2012,A15,C2
+978-18,Fundamentos de programacion,2008,A16,C2
+978-19,Curso intensivo de Python,2021,A17,C2
+978-20,Ecuaciones diferenciales con aplicaciones de modelado,2018,A18,C2
+978-21,Ingenieria de software,2011,A19,C2
+978-22,Fundamentos de bases de datos,2014,A20,C2
+978-23,Calculo de varias variables,2012,A4,C2
+978-24,Matematicas discretas y sus aplicaciones,2004,A21,C2
+978-25,Administracion,2018,A22,C4
+978-26,Fundamentos de marketing,2017,A23,C4
+978-27,Contabilidad financiera,2014,A24,C4
+978-28,Principios de economia,2017,A25,C4
+978-29,Psicologia,2019,A26,C5
+978-30,El hombre en busca de sentido,1946,A27,C5
+978-31,Desarrollo humano,2017,A28,C5
+978-32,Introduccion al derecho,2009,A29,C6
+978-33,La Constitucion comentada,2013,A30,C6
+978-34,Manual de publicaciones de la APA,2020,A31,C3
+978-35,Atlas del Peru,2015,A32,C3
+978-36,Diccionario Oxford Pocket ingles-espanol,2012,A33,C3

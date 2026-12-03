@@ -1,0 +1,71 @@
+codigo_ejemplar,isbn,ubicacion,estado
+978-1-01,978-1,Estante Literatura 2,Prestado
+978-1-02,978-1,Estante Literatura 2,Disponible
+978-1-03,978-1,Estante Literatura 2,Disponible
+978-2-01,978-2,Estante Literatura 3,Disponible
+978-2-02,978-2,Estante Literatura 3,Disponible
+978-3-01,978-3,Estante Literatura 4,Disponible
+978-3-02,978-3,Estante Literatura 4,Disponible
+978-4-01,978-4,Estante Ingenieria 1,Prestado
+978-4-02,978-4,Estante Ingenieria 1,Disponible
+978-4-03,978-4,Estante Ingenieria 1,Disponible
+978-4-04,978-4,Estante Ingenieria 1,Disponible
+978-5-01,978-5,Estante Ingenieria 2,Disponible
+978-5-02,978-5,Estante Ingenieria 2,Disponible
+978-6-01,978-6,Sala de referencia 3,Disponible
+978-7-01,978-7,Estante Literatura 4,Disponible
+978-8-01,978-8,Estante Literatura 1,Disponible
+978-9-01,978-9,Estante Literatura 2,Disponible
+978-10-01,978-10,Estante Literatura 3,Disponible
+978-10-02,978-10,Estante Literatura 3,Disponible
+978-11-01,978-11,Estante Literatura 4,Disponible
+978-12-01,978-12,Estante Literatura 1,Disponible
+978-13-01,978-13,Estante Literatura 2,Disponible
+978-14-01,978-14,Estante Literatura 3,Disponible
+978-14-02,978-14,Estante Literatura 3,Disponible
+978-15-01,978-15,Estante Ingenieria 4,Prestado
+978-15-02,978-15,Estante Ingenieria 4,Disponible
+978-15-03,978-15,Estante Ingenieria 4,Disponible
+978-15-04,978-15,Estante Ingenieria 4,Disponible
+978-16-01,978-16,Estante Ingenieria 1,Prestado
+978-16-02,978-16,Estante Ingenieria 1,Disponible
+978-16-03,978-16,Estante Ingenieria 1,Disponible
+978-17-01,978-17,Estante Ingenieria 2,Disponible
+978-17-02,978-17,Estante Ingenieria 2,Disponible
+978-17-03,978-17,Estante Ingenieria 2,Disponible
+978-18-01,978-18,Estante Ingenieria 3,Prestado
+978-18-02,978-18,Estante Ingenieria 3,Disponible
+978-18-03,978-18,Estante Ingenieria 3,Disponible
+978-19-01,978-19,Estante Ingenieria 4,Prestado
+978-19-02,978-19,Estante Ingenieria 4,Disponible
+978-20-01,978-20,Estante Ingenieria 1,Disponible
+978-20-02,978-20,Estante Ingenieria 1,Disponible
+978-21-01,978-21,Estante Ingenieria 2,Disponible
+978-22-01,978-22,Estante Ingenieria 3,Disponible
+978-22-02,978-22,Estante Ingenieria 3,Disponible
+978-23-01,978-23,Estante Ingenieria 4,Disponible
+978-23-02,978-23,Estante Ingenieria 4,Disponible
+978-24-01,978-24,Estante Ingenieria 1,Disponible
+978-24-02,978-24,Estante Ingenieria 1,Disponible
+978-25-01,978-25,Estante Administracion 2,Disponible
+978-25-02,978-25,Estante Administracion 2,Disponible
+978-25-03,978-25,Estante Administracion 2,Disponible
+978-26-01,978-26,Estante Administracion 3,Disponible
+978-26-02,978-26,Estante Administracion 3,Disponible
+978-27-01,978-27,Estante Administracion 4,Disponible
+978-27-02,978-27,Estante Administracion 4,Disponible
+978-28-01,978-28,Estante Administracion 1,Disponible
+978-28-02,978-28,Estante Administracion 1,Disponible
+978-28-03,978-28,Estante Administracion 1,Disponible
+978-29-01,978-29,Estante Psicologia 2,Disponible
+978-29-02,978-29,Estante Psicologia 2,Disponible
+978-30-01,978-30,Estante Psicologia 3,Disponible
+978-31-01,978-31,Estante Psicologia 4,Disponible
+978-31-02,978-31,Estante Psicologia 4,Disponible
+978-32-01,978-32,Estante Derecho 1,Disponible
+978-32-02,978-32,Estante Derecho 1,Disponible
+978-33-01,978-33,Estante Derecho 2,Disponible
+978-34-01,978-34,Sala de referencia 3,Prestado
+978-34-02,978-34,Sala de referencia 3,Disponible
+978-35-01,978-35,Sala de referencia 4,Disponible
+978-36-01,978-36,Sala de referencia 1,Disponible

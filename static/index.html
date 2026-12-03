@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LectoCampus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script defer src="/vendor/chart.umd.js"></script>
+  <style>
+    :root {
+      --papel: #f6f0e4;
+      --papel-2: #fbf8f1;
+      --tinta: #2b2118;
+      --tinta-suave: #6e5f50;
+      --verde: #1f4d3a;
+      --verde-2: #2d6a50;
+      --vino: #7b2d3b;
+      --oro: #c9993a;
+      --borde: #dccfb8;
+      --sombra: 0 1px 0 rgba(43,33,24,.04), 0 8px 24px rgba(43,33,24,.07);
+      --serif: "Lora", Georgia, "Times New Roman", serif;
+      --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--papel); }
+    body {
+      margin: 0; font-family: var(--sans); color: var(--tinta); line-height: 1.5;
+      background:
+        radial-gradient(1200px 400px at 50% -120px, rgba(201,153,58,.16), transparent 70%),
+        var(--papel);
+      min-height: 100vh;
+    }
+    .pagina { max-width: 1150px; margin: auto; padding: 0 24px 40px; }
+
+    .encabezado { background: var(--verde); color: #f6f0e4; border-bottom: 4px solid var(--oro); position: relative; overflow: hidden; }
+    .encabezado .interior { max-width: 1150px; margin: auto; padding: 26px 24px 0; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .marca { display: flex; align-items: center; gap: 14px; padding-bottom: 22px; }
+    .logo { width: 46px; height: 46px; flex: none; }
+    .encabezado h1 { margin: 0; font-family: var(--serif); font-size: clamp(26px, 5vw, 36px); font-weight: 700; letter-spacing: -.01em; }
+    .lema { margin: 2px 0 0; font-size: 13.5px; color: #d9d0bb; }
+    .pestanas { display: flex; gap: 4px; }
+    .pestanas button { font: inherit; font-weight: 600; font-size: 14.5px; padding: 11px 20px; cursor: pointer;
+      color: #e8dfca; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-bottom: none;
+      border-radius: 10px 10px 0 0; }
+    .pestanas button:hover { background: rgba(255,255,255,.16); }
+    .pestanas button.activa { background: var(--papel); color: var(--verde); border-color: var(--papel); }
+    .estante { height: 18px; display: flex; align-items: flex-end; gap: 3px; padding: 0 24px; max-width: 1150px; margin: auto; opacity: .0; }
+
+    .cifras { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 6px; }
+    .cifra { flex: 1 1 150px; background: var(--papel-2); border: 1px solid var(--borde); border-radius: 12px; padding: 12px 16px;
+      box-shadow: var(--sombra); display: flex; flex-direction: column; }
+    .cifra b { font-family: var(--serif); font-size: 26px; line-height: 1.1; color: var(--verde); }
+    .cifra span { font-size: 12.5px; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .06em; }
+
+    .contenedor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 310px); gap: 22px; align-items: start; margin-top: 16px; }
+    main, aside, section { background: var(--papel-2); padding: 22px; border: 1px solid var(--borde); border-radius: 14px; box-shadow: var(--sombra); }
+    h2 { font-family: var(--serif); font-size: 21px; margin: 0 0 14px; color: var(--verde); }
+    h2::after { content: ""; display: block; width: 38px; height: 3px; background: var(--oro); margin-top: 6px; border-radius: 2px; }
+
+    #chat { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; height: 54vh; min-height: 260px;
+      overflow-y: auto; overflow-wrap: anywhere; background: var(--papel); border: 1px solid var(--borde); border-radius: 10px; padding: 16px; }
+    #chat:empty::before { content: "Hola, soy el bibliotecario virtual. Pregúntame por libros o préstamos, escribe abajo o pulsa Hablar."; color: var(--tinta-suave);
+      font-family: var(--serif); font-style: italic; }
+    .mensaje { max-width: 88%; background: #fff; border: 1px solid var(--borde); border-radius: 4px 14px 14px 14px; padding: 10px 14px; white-space: pre-wrap; }
+    .usuario { align-self: flex-end; background: var(--verde); color: #fff; border-color: var(--verde); border-radius: 14px 4px 14px 14px; }
+    canvas { max-width: 100%; flex: none; background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 8px; }
+    form { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 10px; }
+    input[type=text] { flex: 1 1 190px; min-width: 0; padding: 12px 14px; border-radius: 10px; border: 1px solid #c4b498; font: inherit; background: #fff; color: var(--tinta); }
+    input[type=text]::placeholder { color: #9a8b78; }
+    button { padding: 10px 16px; font: inherit; font-weight: 600; color: var(--verde); background: #fff; border: 1px solid #c4b498; border-radius: 10px; cursor: pointer; }
+    button:hover { background: #f1e9d8; }
+    form button:last-child { background: var(--verde); color: #fff; border-color: var(--verde); }
+    form button:last-child:hover { background: var(--verde-2); }
+    button:disabled { opacity: .5; cursor: default; }
+    :focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+    label, #estado { font-size: 14px; color: var(--tinta-suave); }
+
+    #leyenda h3 { font-family: var(--serif); margin: 0 0 6px; font-size: 19px; color: var(--verde); }
+    #leyenda h4 { margin: 16px 0 8px; font-size: 12px; color: var(--vino); text-transform: uppercase; letter-spacing: .08em; }
+    .pregunta { display: block; width: 100%; margin-bottom: 6px; padding: 9px 12px; text-align: left; font-size: 14px; font-weight: 500;
+      color: var(--tinta); border-left: 4px solid var(--oro); border-radius: 6px 10px 10px 6px; }
+
+    
+    .dos-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+    .dos-col section { margin: 0; }
+    
+    
+    .tabla-caja { overflow: auto; max-height: 360px; }
+    thead th { position: sticky; top: 0; background: var(--papel-2); }
+    .estado-cuenta { margin-top: 12px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--borde); background: #fff; }
+    .estado-cuenta.deuda { border-color: #d9a3a3; background: #fbeeee; }
+    .estado-cuenta.limpio { border-color: #b9d3b4; background: #eef6ec; }
+    .estado-cuenta h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 17px; }
+    .estado-cuenta ul { margin: 6px 0 10px; padding-left: 20px; }
+    .monto { font-family: var(--serif); font-size: 26px; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e8dcc6; }
+    th { color: var(--tinta-suave); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+    tbody tr:hover { background: #f4ecda; }
+    td.titulo { font-family: var(--serif); font-weight: 600; }
+    .lomo { display: inline-block; width: 6px; height: 22px; border-radius: 2px; vertical-align: middle; margin-right: 8px; }
+    .insignia { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+    .si { background: #dcebd9; color: #1f5a2e; }
+    .no { background: #f2d9d9; color: #8a2d2d; }
+    .usar { padding: 5px 12px; font-size: 13px; }
+    .ok { color: #1f5a2e; font-weight: 500; } .error { color: #9a2f2f; font-weight: 500; }
+    .nota { font-size: 14px; color: var(--tinta-suave); margin: 0 0 4px; }
+
+    footer { text-align: center; margin: 28px 0 0; font-size: 12.5px; color: var(--tinta-suave); }
+
+    @media (max-width: 760px) {
+      .pagina { padding: 0 14px 30px; } .encabezado .interior { padding: 20px 14px 0; }
+      .contenedor { grid-template-columns: 1fr; } main, aside, section { padding: 16px; } #chat { height: 44vh; }
+      .pestanas button { padding: 10px 14px; }
+      .dos-col { grid-template-columns: 1fr; }
+    }
+  
+    .entrada { max-width: 430px; margin: 60px auto 0; text-align: center; }
+    .entrada .tarjeta { background: var(--papel-2); border: 1px solid var(--borde); border-radius: 16px; padding: 34px 30px; box-shadow: var(--sombra); }
+    .entrada svg { width: 62px; height: 62px; }
+    .entrada h2 { font-family: var(--serif); color: var(--verde); margin: 10px 0 4px; font-size: 30px; }
+    .entrada h2::after { display: none; }
+    .entrada p { color: var(--tinta-suave); margin: 0 0 20px; }
+    .entrada input { width: 100%; text-align: center; font-size: 18px; margin-bottom: 12px; flex: none; }
+    .entrada .grande { width: 100%; background: var(--verde); color: #fff; border-color: var(--verde); padding: 13px; font-size: 16px; }
+    .entrada small { display: block; margin-top: 14px; color: var(--tinta-suave); }
+    .derecha { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+    .quien { display: flex; align-items: center; gap: 10px; color: #e8dfca; font-size: 14px; }
+    .etiqueta { background: var(--oro); color: #2b2118; font-weight: 600; border-radius: 99px; padding: 3px 12px; font-size: 12.5px; }
+    .salir { background: transparent; color: #e8dfca; border-color: rgba(255,255,255,.35); padding: 6px 12px; }
+    .salir:hover { background: rgba(255,255,255,.12); }
+    .aviso-multa { background: #fbeeee; border: 1px solid #d9a3a3; border-radius: 12px; padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 22px 0 0; }
+    .aviso-multa .monto { color: #8a2d2d; }
+    .vista { display: none; margin-top: 16px; }
+    .vista.activa { display: block; }
+    #vista-asistente.activa { display: grid; }
+    .vista > section + section { margin-top: 18px; }
+    [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <header class="encabezado">
+    <div class="interior">
+      <div class="marca">
+        <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="6" y="8" width="8" height="32" rx="1.5" fill="#c9993a"/>
+          <rect x="16" y="12" width="8" height="28" rx="1.5" fill="#f6f0e4"/>
+          <rect x="26" y="6" width="8" height="34" rx="1.5" fill="#b4505f"/>
+          <path d="M37 14l8 3-7 22-8-3z" fill="#e8dfca"/>
+          <rect x="4" y="40" width="42" height="3" rx="1.5" fill="#c9993a"/>
+        </svg>
+        <div>
+          <h1>LectoCampus</h1>
+          <p class="lema">Biblioteca universitaria · Pregúntale al bibliotecario virtual</p>
+        </div>
+      </div>
+      <div class="derecha" id="derecha" hidden>
+        <div class="quien"><span id="nombre-usuario"></span><span class="etiqueta" id="etiqueta-rol"></span><button type="button" class="salir" id="boton-salir">Salir</button></div>
+        <nav class="pestanas" id="pestanas"></nav>
+      </div>
+    </div>
+  </header>
+
+  <div class="pagina">
+    <div class="entrada" id="pantalla-entrada" hidden>
+      <div class="tarjeta">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="6" y="8" width="8" height="32" rx="1.5" fill="#c9993a"/>
+          <rect x="16" y="12" width="8" height="28" rx="1.5" fill="#1f4d3a"/>
+          <rect x="26" y="6" width="8" height="34" rx="1.5" fill="#b4505f"/>
+          <path d="M37 14l8 3-7 22-8-3z" fill="#8a7a5e"/>
+          <rect x="4" y="40" width="42" height="3" rx="1.5" fill="#c9993a"/>
+        </svg>
+        <h2>Bienvenido</h2>
+        <p>Ingresa con tu ID para empezar.</p>
+        <form id="form-entrada" style="display:block;margin:0">
+          <input type="text" id="entrada-id" placeholder="Tu ID, por ejemplo U14" aria-label="Tu ID" autocomplete="off">
+          <button class="grande">Entrar</button>
+        </form>
+        <p id="error-entrada" class="error" role="alert" style="margin:12px 0 0"></p>
+        <small>Estudiantes: usa tu ID de estudiante.<br>Bibliotecarios: usa tu ID de bibliotecario.</small>
+      </div>
+    </div>
+
+    <div id="app" hidden>
+      <div class="cifras" id="cifras" hidden>
+        <div class="cifra"><b id="c-titulos">–</b><span>Títulos</span></div>
+        <div class="cifra"><b id="c-disponibles">–</b><span>Ejemplares disponibles</span></div>
+        <div class="cifra"><b id="c-categorias">–</b><span>Categorías</span></div>
+        <div class="cifra"><b id="c-multas" style="color:#8a2d2d">–</b><span>Estudiantes con multa</span></div>
+      </div>
+      <div class="aviso-multa" id="aviso-multa" hidden></div>
+
+      <div class="contenedor vista" id="vista-asistente">
+        <main>
+          <h2>Conversación</h2>
+          <div id="chat" role="log" aria-label="Conversación"></div>
+          <form id="formulario">
+            <input type="text" id="texto" maxlength="3000" aria-label="Mensaje" autocomplete="off" placeholder="Escribe o pulsa Hablar">
+            <button type="button" id="boton-hablar">🎤 Hablar</button>
+            <button>Enviar</button>
+          </form>
+          <label><input type="checkbox" id="casilla-voz" checked> Respuesta en voz</label>
+          <span id="estado"></span>
+        </main>
+        <aside id="leyenda"></aside>
+      </div>
+
+      <div class="vista" id="vista-formulario">
+        <section id="buscador-bibliotecario"></section>
+        <div class="dos-col">
+          <section>
+            <h2>Registrar préstamo</h2>
+            <p class="nota">Escribe el ID del estudiante (por ejemplo U1) y el ISBN del libro, o pulsa “Usar” en la tabla de arriba.</p>
+            <form id="form-prestamo">
+              <input type="text" id="prestamo-id" placeholder="ID del estudiante" aria-label="ID del estudiante">
+              <input type="text" id="prestamo-isbn" placeholder="ISBN del libro" aria-label="ISBN del libro">
+              <button>Registrar</button>
+            </form>
+            <p id="resultado-prestamo" role="status"></p>
+          </section>
+          <section>
+            <h2>Registrar devolución</h2>
+            <p class="nota">Si el libro vuelve después de la fecha límite, se genera una multa fija de S/ 6.00.</p>
+            <form id="form-devolucion">
+              <input type="text" id="devolucion-id" placeholder="ID del estudiante" aria-label="ID del estudiante que devuelve">
+              <input type="text" id="devolucion-isbn" placeholder="ISBN del libro" aria-label="ISBN del libro devuelto">
+              <button>Devolver</button>
+            </form>
+            <p id="resultado-devolucion" role="status"></p>
+          </section>
+        </div>
+        <section>
+          <h2>Cuenta y multas</h2>
+          <p class="nota">Consulta los préstamos y las multas de un estudiante. La multa es de S/ 6.00 por cada préstamo con atraso, sin importar los días, y se calcula sola.</p>
+          <form id="form-cuenta">
+            <input type="text" id="cuenta-id" placeholder="ID del estudiante (ej. U14)" aria-label="ID del estudiante a consultar">
+            <button>Ver cuenta</button>
+          </form>
+          <div id="cuenta-bibliotecario"></div>
+        </section>
+      </div>
+
+      <div class="vista" id="vista-catalogo">
+        <section>
+          <div id="buscador-estudiante"></div>
+          <p id="resultado-pedido" role="status"></p>
+        </section>
+      </div>
+
+      <div class="vista" id="vista-cuenta">
+        <section>
+          <h2>Mi cuenta</h2>
+          <div id="cuenta-estudiante"></div>
+        </section>
+      </div>
+    </div>
+
+    <footer>LectoCampus · Proyecto del curso 1ACC0271 · UPC</footer>
+  </div>
+
+  <script>
+    const PREGUNTAS = {
+      bibliotecario: {
+        "Libros": ["¿Hay algún libro de cálculo disponible?", "¿Qué libros tienen de Vargas Llosa?", "¿Qué categorías tiene la biblioteca?"],
+        "Estudiantes": ["¿Qué libros tiene prestados Ana Torres?", "¿Qué préstamos están vencidos?"],
+        "Multas": ["¿Cuánto debe de multa Paola Silva?", "¿Quiénes tienen multas pendientes?", "Dame un resumen de cómo está la biblioteca hoy."],
+        "Gráficos": ["Grafica los préstamos por categoría.", "Hazme un gráfico de torta de los 5 libros más prestados."],
+        "Registros": ["Registra el préstamo de Física para ciencias e ingeniería a Luis Ramos Huaman.", "Luis Ramos Huaman devolvió Física para ciencias e ingeniería."]
+      },
+      estudiante: {
+        "Mi cuenta": ["¿Qué libros tengo prestados?", "¿Cuánto debo de multa?"],
+        "Libros": ["¿Hay algún libro de cálculo disponible?", "¿Qué categorías tiene la biblioteca?", "Recomiéndame algo de literatura que esté disponible."],
+        "Pedir un libro": ["Quiero llevarme Cálculo de una variable."]
+      }
+    };
+    const PESTANAS = {
+      bibliotecario: [["asistente", "Asistente"], ["formulario", "Formulario"]],
+      estudiante: [["asistente", "Asistente"], ["cuenta", "Mi cuenta"], ["catalogo", "Catálogo"]]
+    };
+    const COLORES = ["#1f4d3a", "#c9993a", "#7b2d3b", "#4f7c8a", "#a86f3c", "#6b8f5e", "#8a5a83", "#b4505f"];
+    const soles = (n) => "S/ " + Number(n).toFixed(2);
+    const $ = (id) => document.getElementById(id);
+
+    let sesion = null;
+
+    async function api(url, cuerpo) {
+      const opciones = cuerpo === undefined ? {} : {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo)
+      };
+      const respuestaHttp = await fetch(url, opciones);
+      const datos = await respuestaHttp.json().catch(() => ({}));
+      if (respuestaHttp.status === 401 && sesion && url !== "/entrar") { mostrarEntrada(); }
+      return { ok: respuestaHttp.ok, estado: respuestaHttp.status, datos };
+    }
+    function mensajeError(datos, porDefecto) {
+      return typeof datos.detail === "string" ? datos.detail : porDefecto;
+    }
+    function mostrar(elemento, ok, texto) {
+      elemento.className = ok ? "ok" : "error";
+      elemento.textContent = texto;
+    }
+
+    function mostrarEntrada() {
+      sesion = null;
+      $("app").hidden = true;
+      $("derecha").hidden = true;
+      $("pantalla-entrada").hidden = false;
+      $("entrada-id").value = "";
+      $("entrada-id").focus();
+    }
+
+    $("form-entrada").onsubmit = async (evento) => {
+      evento.preventDefault();
+      const id = $("entrada-id").value.trim();
+      if (!id) return mostrar($("error-entrada"), false, "Escribe tu ID.");
+      const { ok, datos } = await api("/entrar", { id_persona: id });
+      if (!ok) return mostrar($("error-entrada"), false, mensajeError(datos, "No se pudo ingresar."));
+      $("error-entrada").textContent = "";
+      iniciarApp(datos);
+    };
+
+    $("boton-salir").onclick = async () => {
+      await api("/salir", {});
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      mostrarEntrada();
+    };
+
+    function iniciarApp(datos) {
+      sesion = datos;
+      $("pantalla-entrada").hidden = true;
+      $("app").hidden = false;
+      $("derecha").hidden = false;
+      $("nombre-usuario").textContent = datos.nombre;
+      $("etiqueta-rol").textContent = datos.rol === "estudiante" ? "Estudiante" : "Bibliotecario";
+
+      const barra = $("pestanas");
+      barra.innerHTML = "";
+      for (const [clave, texto] of PESTANAS[datos.rol]) {
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.dataset.vista = clave;
+        boton.textContent = texto;
+        boton.onclick = () => irA(clave);
+        barra.appendChild(boton);
+      }
+
+      armarLeyenda();
+      reiniciarChat();
+      $("cifras").hidden = datos.rol !== "bibliotecario";
+      resultadoPedido.textContent = "";
+      if (datos.rol === "bibliotecario") { cargarCifras(); buscadorBib.buscar(""); }
+      else { buscadorEst.buscar(""); cargarMiCuenta(); }
+      irA("asistente");
+    }
+
+    function irA(clave) {
+      document.querySelectorAll(".vista").forEach(v => v.classList.toggle("activa", v.id === "vista-" + clave));
+      document.querySelectorAll("#pestanas button").forEach(b => b.classList.toggle("activa", b.dataset.vista === clave));
+      if (clave === "formulario") { buscadorBib.buscar(buscadorBib.texto()); }
+      if (clave === "cuenta" || clave === "catalogo") { cargarMiCuenta(); }
+    }
+
+    const colorCategoria = {};
+    function colorDe(categoria) {
+      if (!(categoria in colorCategoria)) colorCategoria[categoria] = COLORES[Object.keys(colorCategoria).length % COLORES.length];
+      return colorCategoria[categoria];
+    }
+
+    function crearBuscador(contenedor, textoBoton, alPulsar) {
+      contenedor.innerHTML = `
+        <h2>Buscar libro</h2>
+        <form class="b-form"><input type="text" class="b-texto" placeholder="Título, autor o categoría" aria-label="Buscar libro"><button>Buscar</button></form>
+        <div class="tabla-caja"><table>
+          <thead><tr><th>ISBN</th><th>Título</th><th>Autor</th><th>Categoría</th><th>Disponibles</th><th>Plazo</th><th></th></tr></thead>
+          <tbody class="b-cuerpo"></tbody></table></div>`;
+      const campo = contenedor.querySelector(".b-texto");
+      const cuerpo = contenedor.querySelector(".b-cuerpo");
+
+      async function buscar(texto) {
+        const { datos } = await api("/libros?texto=" + encodeURIComponent(texto || ""));
+        cuerpo.innerHTML = "";
+        if (!datos.libros || !datos.libros.length) {
+          const fila = cuerpo.insertRow();
+          const celda = fila.insertCell();
+          celda.colSpan = 7;
+          celda.textContent = "No se encontraron libros.";
+          return;
+        }
+        for (const libro of datos.libros) {
+          const fila = cuerpo.insertRow();
+          fila.insertCell().textContent = libro.isbn;
+          const celdaTitulo = fila.insertCell();
+          celdaTitulo.className = "titulo";
+          const lomo = document.createElement("span");
+          lomo.className = "lomo";
+          lomo.style.background = colorDe(libro.categoria);
+          celdaTitulo.append(lomo, libro.titulo);
+          fila.insertCell().textContent = libro.autor;
+          fila.insertCell().textContent = libro.categoria;
+          const celdaDisp = fila.insertCell();
+          const insignia = document.createElement("span");
+          insignia.className = "insignia " + (libro.disponibles > 0 ? "si" : "no");
+          insignia.textContent = libro.disponibles > 0
+            ? libro.disponibles + " de " + libro.total_ejemplares + (libro.disponibles === 1 ? " disponible" : " disponibles")
+            : "Sin ejemplares";
+          celdaDisp.appendChild(insignia);
+          fila.insertCell().textContent = libro.plazo_dias + " días";
+          const celdaAccion = fila.insertCell();
+          const boton = document.createElement("button");
+          boton.type = "button";
+          boton.className = "usar";
+          boton.textContent = textoBoton;
+          boton.disabled = libro.disponibles <= 0;
+          boton.onclick = () => alPulsar(libro);
+          celdaAccion.appendChild(boton);
+        }
+      }
+      contenedor.querySelector(".b-form").onsubmit = (evento) => { evento.preventDefault(); buscar(campo.value); };
+      return { buscar, texto: () => campo.value };
+    }
+
+    const buscadorBib = crearBuscador($("buscador-bibliotecario"), "Usar", (libro) => {
+      $("prestamo-isbn").value = libro.isbn;
+      $("prestamo-id").focus();
+    });
+
+    const resultadoPedido = $("resultado-pedido");
+    const buscadorEst = crearBuscador($("buscador-estudiante"), "Pedir", async (libro) => {
+      const { ok, datos } = await api("/prestamos", { isbn: libro.isbn });
+      if (ok) {
+        mostrar(resultadoPedido, true, "Listo, pediste " + datos.titulo + ". Devuélvelo hasta el " + datos.fecha_limite + ".");
+        buscadorEst.buscar(buscadorEst.texto());
+        cargarMiCuenta();
+      } else {
+        mostrar(resultadoPedido, false, mensajeError(datos, "No se pudo registrar el préstamo."));
+      }
+    });
+
+    async function cargarCifras() {
+      const { ok, datos } = await api("/resumen");
+      if (!ok) return;
+      $("c-titulos").textContent = datos.titulos;
+      $("c-disponibles").textContent = datos.disponibles;
+      $("c-categorias").textContent = datos.categorias;
+      $("c-multas").textContent = datos.con_multa;
+    }
+
+    function dibujarCuenta(destino, id, datos, puedePagar) {
+      destino.innerHTML = "";
+      const debe = datos.multas.total_a_pagar_soles;
+      const caja = document.createElement("div");
+      caja.className = "estado-cuenta " + (debe > 0 ? "deuda" : "limpio");
+
+      const titulo = document.createElement("h3");
+      titulo.textContent = datos.estudiante;
+      caja.appendChild(titulo);
+
+      const prestamos = document.createElement("div");
+      if (datos.prestamos.length) {
+        prestamos.append("Préstamos activos (" + datos.prestamos.length + " de " + datos.limite_prestamos + "):");
+        const lista = document.createElement("ul");
+        for (const p of datos.prestamos) {
+          const item = document.createElement("li");
+          item.textContent = p.titulo + " — devolver hasta el " + p.fecha_limite + (p.vencido ? " (VENCIDO)" : "");
+          lista.appendChild(item);
+        }
+        prestamos.appendChild(lista);
+      } else {
+        prestamos.textContent = "No tiene préstamos activos.";
+      }
+      caja.appendChild(prestamos);
+
+      const linea = document.createElement("div");
+      if (debe > 0) {
+        linea.innerHTML = '<span class="monto"></span> de multa pendiente';
+        linea.querySelector(".monto").textContent = soles(debe);
+        const detalle = document.createElement("ul");
+        for (const m of datos.multas.multas) {
+          const item = document.createElement("li");
+          item.textContent = m.titulo + " (límite " + m.fecha_limite + (m.devuelto ? ", ya devuelto)" : ", sin devolver)");
+          detalle.appendChild(item);
+        }
+        caja.append(linea, detalle);
+        if (puedePagar) {
+          const pagar = document.createElement("button");
+          pagar.type = "button";
+          pagar.textContent = "Registrar pago de " + soles(debe);
+          const aviso = document.createElement("p");
+          aviso.setAttribute("role", "status");
+          pagar.onclick = async () => {
+            pagar.disabled = true;
+            const { ok, datos: r } = await api("/multas/pagar", { id_persona: id });
+            if (ok) { cargarCifras(); verCuentaBibliotecario(id); }
+            else { pagar.disabled = false; mostrar(aviso, false, mensajeError(r, "No se pudo registrar el pago.")); }
+          };
+          caja.append(pagar, aviso);
+        } else {
+          const nota = document.createElement("p");
+          nota.className = "nota";
+          nota.textContent = "Pásate por el mostrador para pagarla. Mientras tanto no puedes pedir otro libro.";
+          caja.appendChild(nota);
+        }
+      } else {
+        linea.textContent = puedePagar ? "Sin multas pendientes. Puede pedir libros." : "No tienes multas pendientes. Puedes pedir libros.";
+        caja.appendChild(linea);
+      }
+      destino.appendChild(caja);
+    }
+
+    async function verCuentaBibliotecario(id) {
+      const destino = $("cuenta-bibliotecario");
+      const { ok, datos } = await api("/cuenta/" + encodeURIComponent(id));
+      if (!ok) {
+        destino.innerHTML = "";
+        const error = document.createElement("div");
+        error.className = "error";
+        error.textContent = mensajeError(datos, "No se pudo consultar la cuenta.");
+        destino.appendChild(error);
+        return;
+      }
+      dibujarCuenta(destino, id, datos, true);
+    }
+    $("form-cuenta").onsubmit = (evento) => {
+      evento.preventDefault();
+      const id = $("cuenta-id").value.trim();
+      if (id) verCuentaBibliotecario(id);
+    };
+
+    async function cargarMiCuenta() {
+      if (!sesion || sesion.rol !== "estudiante") return;
+      const { ok, datos } = await api("/cuenta/" + encodeURIComponent(sesion.id));
+      if (!ok) return;
+      dibujarCuenta($("cuenta-estudiante"), sesion.id, datos, false);
+      const aviso = $("aviso-multa");
+      const debe = datos.multas.total_a_pagar_soles;
+      aviso.hidden = !(debe > 0);
+      if (debe > 0) {
+        aviso.innerHTML = '<span class="monto" style="font-family:var(--serif);font-size:28px;font-weight:700"></span><span></span>';
+        aviso.children[0].textContent = soles(debe);
+        aviso.children[1].textContent = "de multa pendiente. Pásate por el mostrador para volver a pedir libros.";
+      }
+    }
+
+    const resultadoPrestamo = $("resultado-prestamo");
+    $("form-prestamo").onsubmit = async (evento) => {
+      evento.preventDefault();
+      const id_persona = $("prestamo-id").value.trim();
+      const isbn = $("prestamo-isbn").value.trim();
+      if (!id_persona || !isbn) return mostrar(resultadoPrestamo, false, "Completa el ID del estudiante y el ISBN.");
+      const { ok, datos } = await api("/prestamos", { id_persona, isbn });
+      if (ok) {
+        mostrar(resultadoPrestamo, true, datos.mensaje + " Libro: " + datos.titulo + ". Devolver hasta el " + datos.fecha_limite + ".");
+        buscadorBib.buscar(buscadorBib.texto());
+        cargarCifras();
+      } else {
+        mostrar(resultadoPrestamo, false, mensajeError(datos, "No se pudo registrar el préstamo."));
+      }
+    };
+
+    const resultadoDevolucion = $("resultado-devolucion");
+    $("form-devolucion").onsubmit = async (evento) => {
+      evento.preventDefault();
+      const id_persona = $("devolucion-id").value.trim();
+      const isbn = $("devolucion-isbn").value.trim();
+      if (!id_persona || !isbn) return mostrar(resultadoDevolucion, false, "Completa el ID del estudiante y el ISBN.");
+      const { ok, datos } = await api("/devoluciones", { id_persona, isbn });
+      if (ok) {
+        const multa = datos.multa_soles > 0
+          ? " Devolvió con " + datos.dias_de_atraso + " día(s) de atraso: multa de " + soles(datos.multa_soles) + "."
+          : " Devuelto a tiempo.";
+        mostrar(resultadoDevolucion, true, datos.mensaje + " Libro: " + datos.titulo + "." + multa);
+        buscadorBib.buscar(buscadorBib.texto());
+        cargarCifras();
+      } else {
+        mostrar(resultadoDevolucion, false, mensajeError(datos, "No se pudo registrar la devolución."));
+      }
+    };
+
+    const cajaChat = $("chat");
+    const cajaTexto = $("texto");
+    const botonHablar = $("boton-hablar");
+    const casillaVoz = $("casilla-voz");
+    const mensajeEstado = $("estado");
+    const leyenda = $("leyenda");
+
+    function armarLeyenda() {
+      leyenda.innerHTML = "<h3>Preguntas para probar</h3>";
+      const grupos = PREGUNTAS[sesion.rol];
+      for (const grupo in grupos) {
+        const subtitulo = document.createElement("h4");
+        subtitulo.textContent = grupo;
+        leyenda.appendChild(subtitulo);
+        for (const pregunta of grupos[grupo]) {
+          const boton = document.createElement("button");
+          boton.type = "button";
+          boton.className = "pregunta";
+          boton.textContent = pregunta;
+          boton.onclick = () => enviar(pregunta);
+          leyenda.appendChild(boton);
+        }
+      }
+    }
+
+    function agregarMensaje(texto, clase) {
+      const mensaje = document.createElement("div");
+      mensaje.className = "mensaje " + clase;
+      mensaje.textContent = texto;
+      cajaChat.appendChild(mensaje);
+      cajaChat.scrollTop = cajaChat.scrollHeight;
+      return mensaje;
+    }
+
+    function reiniciarChat() {
+      cajaChat.innerHTML = "";
+      const primerNombre = sesion.rol === "estudiante" ? sesion.nombre.split(" ")[0] : "";
+      agregarMensaje(primerNombre
+        ? "Hola " + primerNombre + ", soy Lecto, el bibliotecario virtual. ¿En qué te ayudo?"
+        : "Hola, soy Lecto, el bibliotecario virtual. ¿En qué te ayudo?", "agente");
+    }
+
+    function dibujarGrafico(grafico) {
+      const lienzo = document.createElement("canvas");
+      lienzo.style.maxHeight = "300px";
+      cajaChat.appendChild(lienzo);
+      const circular = ["pie", "doughnut", "polarArea"].includes(grafico.tipo);
+      const colores = grafico.valores.map((_, i) => COLORES[i % COLORES.length]);
+      new Chart(lienzo, {
+        type: grafico.tipo,
+        data: { labels: grafico.etiquetas, datasets: [{
+          label: grafico.titulo, data: grafico.valores,
+          backgroundColor: circular || grafico.tipo === "bar" ? colores : "rgba(31,77,58,.15)",
+          borderColor: circular ? "#fbf8f1" : "#1f4d3a", borderWidth: 2
+        }] },
+        options: { plugins: { title: { display: true, text: grafico.titulo, color: "#2b2118", font: { size: 15 } },
+                               legend: { display: circular } } }
+      });
+      cajaChat.scrollTop = cajaChat.scrollHeight;
+    }
+
+    let enviando = false;
+    async function enviar(texto) {
+      texto = texto.trim();
+      if (!texto || enviando) return;
+      enviando = true;
+      const controles = [...document.querySelectorAll("#formulario button, .pregunta")].filter(b => !b.disabled);
+      controles.forEach(b => b.disabled = true);
+
+      agregarMensaje(texto, "usuario");
+      const mensajeEspera = agregarMensaje("Buscando en el catálogo...", "agente");
+      try {
+        const { ok, datos } = await api("/chat", { texto });
+        if (!ok) throw new Error(mensajeError(datos, "No se pudo completar la consulta."));
+        mensajeEspera.textContent = datos.respuesta || "(sin respuesta)";
+        if (datos.grafico) {
+          if (window.Chart) dibujarGrafico(datos.grafico);
+          else agregarMensaje(datos.grafico.etiquetas.map((e, i) => e + ": " + datos.grafico.valores[i]).join(" · "), "agente");
+        }
+        leerEnVoz(datos.respuesta);
+        if (sesion && sesion.rol === "bibliotecario") cargarCifras(); else cargarMiCuenta();
+      } catch (error) {
+        mensajeEspera.textContent = error.message;
+      } finally {
+        enviando = false;
+        controles.forEach(b => b.disabled = false);
+        cajaTexto.focus();
+      }
+    }
+
+    $("formulario").onsubmit = (evento) => {
+      evento.preventDefault();
+      if (enviando) return;
+      enviar(cajaTexto.value);
+      cajaTexto.value = "";
+    };
+
+    const ReconocimientoDeVoz = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!ReconocimientoDeVoz) {
+      botonHablar.disabled = true;
+      mensajeEstado.textContent = " Este navegador no permite voz.";
+    } else {
+      const reconocedor = new ReconocimientoDeVoz();
+      reconocedor.lang = "es-PE";
+      reconocedor.onresult = (resultado) => enviar(resultado.results[0][0].transcript);
+      reconocedor.onend = () => { mensajeEstado.textContent = ""; };
+      reconocedor.onerror = (error) => { mensajeEstado.textContent = " Micrófono: " + error.error; };
+      botonHablar.onclick = () => {
+        mensajeEstado.textContent = " Escuchando...";
+        reconocedor.start();
+      };
+    }
+
+    function leerEnVoz(texto) {
+      if (!casillaVoz.checked || !texto || !window.speechSynthesis) return;
+      speechSynthesis.cancel();
+      const lectura = new SpeechSynthesisUtterance(texto);
+      lectura.lang = "es-PE";
+      speechSynthesis.speak(lectura);
+    }
+
+    (async () => {
+      const respuestaHttp = await fetch("/yo");
+      if (respuestaHttp.ok) iniciarApp(await respuestaHttp.json());
+      else mostrarEntrada();
+    })();
+  </script>
+</body>
+</html>
