@@ -686,12 +686,61 @@
     } else {
       const reconocedor = new ReconocimientoDeVoz();
       reconocedor.lang = "es-PE";
-      reconocedor.onresult = (resultado) => enviar(resultado.results[0][0].transcript);
-      reconocedor.onend = () => { mensajeEstado.textContent = ""; };
-      reconocedor.onerror = (error) => { mensajeEstado.textContent = " Micrófono: " + error.error; };
+      reconocedor.continuous = true;
+      reconocedor.interimResults = true;
+      let escuchando = false;
+      let textoDicho = "";
+      let esperaSilencio = null;
+      let huboError = false;
+      const mensajesError = {
+        "not-allowed": " Dale permiso al micrófono en el navegador.",
+        "service-not-allowed": " Dale permiso al micrófono en el navegador.",
+        "no-speech": " No te escuché, intenta otra vez.",
+        "audio-capture": " No encuentro un micrófono.",
+        "network": " Sin internet para reconocer la voz."
+      };
+      const terminarDictado = () => {
+        clearTimeout(esperaSilencio);
+        try { reconocedor.stop(); } catch (e) {}
+      };
+      reconocedor.onresult = (resultado) => {
+        let frase = "";
+        for (let i = 0; i < resultado.results.length; i++) frase += resultado.results[i][0].transcript;
+        textoDicho = frase.trim();
+        cajaTexto.value = textoDicho;
+        clearTimeout(esperaSilencio);
+        esperaSilencio = setTimeout(terminarDictado, 1800);
+      };
+      reconocedor.onerror = (error) => {
+        huboError = true;
+        mensajeEstado.textContent = mensajesError[error.error] || (" Micrófono: " + error.error);
+      };
+      reconocedor.onend = () => {
+        escuchando = false;
+        clearTimeout(esperaSilencio);
+        botonHablar.textContent = "🎤 Hablar";
+        if (!huboError) mensajeEstado.textContent = "";
+        const frase = textoDicho;
+        textoDicho = "";
+        if (frase) {
+          cajaTexto.value = "";
+          enviar(frase);
+        }
+      };
       botonHablar.onclick = () => {
-        mensajeEstado.textContent = " Escuchando...";
-        reconocedor.start();
+        if (escuchando) { terminarDictado(); return; }
+        if (window.speechSynthesis) speechSynthesis.cancel();
+        textoDicho = "";
+        huboError = false;
+        cajaTexto.value = "";
+        try {
+          reconocedor.start();
+          escuchando = true;
+          botonHablar.textContent = "⏹ Listo";
+          mensajeEstado.textContent = " Escuchando...";
+        } catch (e) {
+          mensajeEstado.textContent = " Espera un segundo y vuelve a intentar.";
+        }
       };
     }
 
